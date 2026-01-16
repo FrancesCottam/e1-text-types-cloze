@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fill in the Gaps</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Lexend', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .score-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+        
+        .score {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        
+        .progress-text {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .text-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .text-btn {
+            padding: 12px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .text-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .text-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .text-btn.completed {
+            background: #2ecc71;
+            border-color: #2ecc71;
+            color: white;
+        }
+        
+        .text-container {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 3px solid #667eea;
+        }
+        
+        .text-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .listen-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            transition: all 0.3s;
+        }
+        
+        .listen-btn:hover {
+            background: #27ae60;
+            transform: scale(1.05);
+        }
+        
+        .text-content {
+            font-size: 18px;
+            line-height: 2.2;
+            color: #333;
+        }
+        
+        .dropdown-wrapper {
+            display: inline-block;
+            position: relative;
+            margin: 0 3px;
+        }
+        
+        select.blank-dropdown {
+            padding: 6px 30px 6px 10px;
+            font-size: 18px;
+            font-family: 'Lexend', Arial, sans-serif;
+            font-weight: bold;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        select.blank-dropdown:hover {
+            border-color: #5568d3;
+        }
+        
+        select.blank-dropdown.correct {
+            background: #d4edda;
+            border-color: #2ecc71;
+            color: #2ecc71;
+            pointer-events: none;
+        }
+        
+        select.blank-dropdown.wrong {
+            background: #f8d7da;
+            border-color: #e74c3c;
+            color: #e74c3c;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .completion-message {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+        
+        .completion-message h2 {
+            color: #2ecc71;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .completion-message p {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .reset-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .reset-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .text-content {
+                font-size: 16px;
+                line-height: 2;
+            }
+            
+            select.blank-dropdown {
+                font-size: 16px;
+                padding: 5px 28px 5px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Fill in the Gaps</h1>
+        
+        <div class="score-section">
+            <div class="score">⭐ Score: <span id="score">0</span></div>
+            <div class="progress-text"><span id="completed">0</span>/5 texts completed</div>
+        </div>
+        
+        <div class="text-selector" id="textSelector"></div>
+        
+        <div id="mainContent">
+            <div class="text-container" id="textContainer"></div>
+        </div>
+        
+        <div class="completion-message" id="completionMessage">
+            <h2>🎉 Amazing Work!</h2>
+            <p>You completed all 5 texts!</p>
+            <p>Final Score: <span id="finalScore"></span> points</p>
+            <button class="reset-btn" onclick="resetApp()">Start Again</button>
+        </div>
+    </div>
+
+    <script>
+        const texts = [
+            {
+                id: 1,
+                title: "Ahmed's Life in Edinburgh",
+                blanks: [
+                    { id: 'b1', options: ['choose...', 'is', 'am', 'are'], answer: 'is' },
+                    { id: 'b2', options: ['choose...', 'in', 'at', 'on'], answer: 'in' },
+                    { id: 'b3', options: ['choose...', 'his', 'her', 'their'], answer: 'his' },
+                    { id: 'b4', options: ['choose...', 'go', 'goes', 'going'], answer: 'goes' },
+                    { id: 'b5', options: ['choose...', 'Her', 'His', 'Their'], answer: 'Her' }
+                ],
+                getText: function() {
+                    return `Ahmed ${this.getBlank(0)} 16 years old. He is from Sudan. Now he lives ${this.getBlank(1)} Edinburgh. Ahmed lives in a flat with ${this.getBlank(2)} brother. The flat is near the city centre. Every day, Ahmed ${this.getBlank(3)} to college. He studies English. He likes his teacher. ${this.getBlank(4)} name is Ms. Brown. On Saturday, Ahmed goes to the park with his friends. They play football. Ahmed is happy in Edinburgh.`;
+                },
+                getBlank: function(index) {
+                    return `<BLANK${index}>`;
+                },
+                audio: "Ahmed is 16 years old. He is from Sudan. Now he lives in Edinburgh. Ahmed lives in a flat with his brother. The flat is near the city centre. Every day, Ahmed goes to college. He studies English. He likes his teacher. Her name is Ms. Brown. On Saturday, Ahmed goes to the park with his friends. They play football. Ahmed is happy in Edinburgh."
+            },
+            {
+                id: 2,
+                title: "Text Message to Ahmed",
+                blanks: [
+                    { id: 'b1', options: ['choose...', 'to', 'for', 'at'], answer: 'to' },
+                    { id: 'b2', options: ['choose...', 'in', 'at', 'on'], answer: 'at' },
+                    { id: 'b3', options: ['choose...', 'me', 'I', 'my'], answer: 'me' },
+                    { id: 'b4', options: ['choose...', 'is', 'am', 'are'], answer: 'am' },
+                    { id: 'b5', options: ['choose...', 'to', 'for', 'at'], answer: 'to' }
+                ],
+                getText: function() {
+                    return `Hi Ahmed! Do you want ${this.getBlank(0)} go to the National Museum tomorrow? It's free! We can meet ${this.getBlank(1)} Waverley Station at 11am. Let ${this.getBlank(2)} know! I ${this.getBlank(3)} looking forward ${this.getBlank(4)} it!`;
+                },
+                getBlank: function(index) {
+                    return `<BLANK${index}>`;
+                },
+                audio: "Hi Ahmed! Do you want to go to the National Museum tomorrow? It's free! We can meet at Waverley Station at 11am. Let me know! I am looking forward to it!"
+            },
+            {
+                id: 3,
+                title: "Email from ScotRail",
+                blanks: [
+                    { id: 'b1', options: ['choose...', 'for', 'to', 'at'], answer: 'for' },
+                    { id: 'b2', options: ['choose...', 'is', 'am', 'are'], answer: 'is' },
+                    { id: 'b3', options: ['choose...', 'to', 'at', 'in'], answer: 'to' },
+                    { id: 'b4', options: ['choose...', 'to', 'at', 'in'], answer: 'to' },
+                    { id: 'b5', options: ['choose...', 'a', 'an', 'the'], answer: 'a' }
+                ],
+                getText: function() {
+                    return `Dear Ahmed,<br><br>Thank you ${this.getBlank(0)} booking with ScotRail. Your train ${this.getBlank(1)} on Saturday 20th January at 10:15am from Edinburgh Waverley ${this.getBlank(2)} Glasgow Queen Street. Your ticket is attached ${this.getBlank(3)} this email. Have ${this.getBlank(4)} good journey!<br><br>ScotRail Team`;
+                },
+                getBlank: function(index) {
+                    return `<BLANK${index}>`;
+                },
+                audio: "Dear Ahmed, Thank you for booking with ScotRail. Your train is on Saturday 20th January at 10:15am from Edinburgh Waverley to Glasgow Queen Street. Your ticket is attached to this email. Have a good journey! ScotRail Team"
+            },
+            {
+                id: 4,
+                title: "Edinburgh Castle Website",
+                blanks: [
+                    { id: 'b1', options: ['choose...', 'is', 'am', 'are'], answer: 'is' },
+                    { id: 'b2', options: ['choose...', 'on', 'in', 'at'], answer: 'on' },
+                    { id: 'b3', options: ['choose...', 'of', 'at', 'from'], answer: 'of' },
+                    { id: 'b4', options: ['choose...', 'from', 'at', 'in'], answer: 'from' },
+                    { id: 'b5', options: ['choose...', 'is', 'am', 'are'], answer: 'is' }
+                ],
+                getText: function() {
+                    return `Edinburgh Castle ${this.getBlank(0)} one of Scotland's most popular places to visit. The castle is ${this.getBlank(1)} a big hill in the city centre. You can see amazing views ${this.getBlank(2)} Edinburgh. Open every day ${this.getBlank(3)} 9:30am to 5pm. Tickets: Adults £19.50, Children £11.50. It ${this.getBlank(4)} a wonderful place to visit.`;
+                },
+                getBlank: function(index) {
+                    return `<BLANK${index}>`;
+                },
+                audio: "Edinburgh Castle is one of Scotland's most popular places to visit. The castle is on a big hill in the city centre. You can see amazing views of Edinburgh. Open every day from 9:30am to 5pm. Tickets: Adults £19.50, Children £11.50. It is a wonderful place to visit."
+            },
+            {
+                id: 5,
+                title: "Newspaper Article - New Tram Line",
+                blanks: [
+                    { id: 'b1', options: ['choose...', 'in', 'at', 'on'], answer: 'in' },
+                    { id: 'b2', options: ['choose...', 'from', 'to', 'at'], answer: 'from' },
+                    { id: 'b3', options: ['choose...', 'of', 'in', 'at'], answer: 'of' },
+                    { id: 'b4', options: ['choose...', 'is', 'am', 'are'], answer: 'is' },
+                    { id: 'b5', options: ['choose...', 'the', 'a', 'an'], answer: 'the' }
+                ],
+                getText: function() {
+                    return `A new tram line opened ${this.getBlank(0)} Edinburgh yesterday. The tram now goes ${this.getBlank(1)} the airport to Newhaven in the north ${this.getBlank(2)} the city. The journey takes 45 minutes. A ticket costs £2 for adults and £1 for children. Trams run every 7 minutes. "This ${this.getBlank(3)} great for Edinburgh," said Councillor John MacDonald. "Now more people can travel easily around ${this.getBlank(4)} city."`;
+                },
+                getBlank: function(index) {
+                    return `<BLANK${index}>`;
+                },
+                audio: "A new tram line opened in Edinburgh yesterday. The tram now goes from the airport to Newhaven in the north of the city. The journey takes 45 minutes. A ticket costs £2 for adults and £1 for children. Trams run every 7 minutes. This is great for Edinburgh, said Councillor John MacDonald. Now more people can travel easily around the city."
+            }
+        ];
+
+        let currentTextId = 1;
+        let score = 0;
+        let completedTexts = {};
+        let currentSpeech = null;
+        let isSpeaking = false;
+
+        function initApp() {
+            renderTextSelector();
+            loadText(1);
+        }
+
+        function renderTextSelector() {
+            const selector = document.getElementById('textSelector');
+            selector.innerHTML = '';
+            
+            texts.forEach(text => {
+                const btn = document.createElement('button');
+                btn.className = 'text-btn';
+                btn.textContent = `Text ${text.id}`;
+                btn.onclick = () => loadText(text.id);
+                
+                if (text.id === currentTextId) {
+                    btn.classList.add('active');
+                }
+                if (completedTexts[text.id]?.completed) {
+                    btn.classList.add('completed');
+                }
+                
+                selector.appendChild(btn);
+            });
+        }
+
+        function loadText(id) {
+            // Stop any currently playing speech when changing texts
+            if (isSpeaking) {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+            }
+            
+            currentTextId = id;
+            const text = texts.find(t => t.id === id);
+            const container = document.getElementById('textContainer');
+            
+            let html = `
+                <div class="text-title">${text.title}</div>
+                <button class="listen-btn" id="listenBtn" onclick="toggleSpeech(${id})">🔊 Listen to Text</button>
+                <div class="text-content">
+            `;
+            
+            let content = text.getText();
+            
+            text.blanks.forEach((blank, index) => {
+                const savedAnswer = completedTexts[currentTextId]?.answers?.[index];
+                let dropdownHtml;
+                
+                if (savedAnswer) {
+                    dropdownHtml = `<select class="blank-dropdown correct" disabled>
+                        <option selected>${savedAnswer}</option>
+                    </select>`;
+                } else {
+                    const optionsHtml = blank.options.map(opt => 
+                        `<option value="${opt}" ${opt === 'choose...' ? 'selected disabled' : ''}>${opt}</option>`
+                    ).join('');
+                    
+                    dropdownHtml = `<select class="blank-dropdown" onchange="checkAnswer(${index}, this.value, '${blank.answer}', this)">
+                        ${optionsHtml}
+                    </select>`;
+                }
+                
+                content = content.replace(`<BLANK${index}>`, `<span class="dropdown-wrapper">${dropdownHtml}</span>`);
+            });
+            
+            html += content + '</div>';
+            container.innerHTML = html;
+            renderTextSelector();
+        }
+
+        function checkAnswer(blankIndex, selected, correct, selectElement) {
+            if (selected === 'choose...') return;
+            
+            if (selected === correct) {
+                selectElement.classList.add('correct');
+                selectElement.disabled = true;
+                score += 10;
+                document.getElementById('score').textContent = score;
+                
+                if (!completedTexts[currentTextId]) {
+                    completedTexts[currentTextId] = { answers: {} };
+                }
+                completedTexts[currentTextId].answers[blankIndex] = selected;
+                
+                checkTextCompletion();
+            } else {
+                selectElement.classList.add('wrong');
+                setTimeout(() => {
+                    selectElement.classList.remove('wrong');
+                    selectElement.value = 'choose...';
+                }, 800);
+            }
+        }
+
+        function checkTextCompletion() {
+            const text = texts.find(t => t.id === currentTextId);
+            const answeredCount = Object.keys(completedTexts[currentTextId]?.answers || {}).length;
+            
+            if (answeredCount === text.blanks.length) {
+                completedTexts[currentTextId].completed = true;
+                updateProgress();
+                renderTextSelector();
+                
+                const completedCount = Object.values(completedTexts).filter(t => t.completed).length;
+                if (completedCount === texts.length) {
+                    setTimeout(showCompletion, 500);
+                }
+            }
+        }
+
+        function updateProgress() {
+            const completedCount = Object.values(completedTexts).filter(t => t.completed).length;
+            document.getElementById('completed').textContent = completedCount;
+        }
+
+        function showCompletion() {
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('textSelector').style.display = 'none';
+            document.getElementById('completionMessage').style.display = 'block';
+            document.getElementById('finalScore').textContent = score;
+        }
+
+        function toggleSpeech(id) {
+            if (isSpeaking) {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+                document.getElementById('listenBtn').textContent = '🔊 Listen to Text';
+            } else {
+                speakText(id);
+            }
+        }
+
+        function speakText(id) {
+            const text = texts.find(t => t.id === id);
+            currentSpeech = new SpeechSynthesisUtterance(text.audio);
+            currentSpeech.rate = 0.7;
+            currentSpeech.pitch = 1;
+            
+            currentSpeech.onstart = function() {
+                isSpeaking = true;
+                document.getElementById('listenBtn').textContent = '⏹️ Stop';
+            };
+            
+            currentSpeech.onend = function() {
+                isSpeaking = false;
+                document.getElementById('listenBtn').textContent = '🔊 Listen to Text';
+            };
+            
+            window.speechSynthesis.speak(currentSpeech);
+        }
+
+        function resetApp() {
+            currentTextId = 1;
+            score = 0;
+            completedTexts = {};
+            document.getElementById('score').textContent = 0;
+            document.getElementById('completed').textContent = 0;
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('textSelector').style.display = 'grid';
+            document.getElementById('completionMessage').style.display = 'none';
+            initApp();
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
